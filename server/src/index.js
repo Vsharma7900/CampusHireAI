@@ -13,6 +13,7 @@ import interviewRoutes from './routes/interview.routes.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
 
   const configuredOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
@@ -49,6 +50,19 @@ export function createApp() {
       status: 'ok',
       timestamp: new Date().toISOString(),
     });
+  });
+
+  // Ensure MongoDB connection is established on serverless cold starts
+  app.use('/api', async (req, res, next) => {
+    if (process.env.NODE_ENV === 'test') {
+      return next();
+    }
+    try {
+      await connectDB();
+      return next();
+    } catch (err) {
+      return next(err);
+    }
   });
 
   app.use('/api/auth', authRoutes);

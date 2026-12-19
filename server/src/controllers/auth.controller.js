@@ -16,7 +16,10 @@ const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000;
 const OAUTH_STATE_COOKIE = 'oauth_state';
 
 function getClientUrl() {
-  return (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+  const primary = (process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')[0]
+    .trim();
+  return primary.replace(/\/$/, '');
 }
 
 function getCookieOptions() {
